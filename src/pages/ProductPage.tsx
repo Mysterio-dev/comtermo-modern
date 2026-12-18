@@ -11,6 +11,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 
 import { AddToCartBlock } from '../components/catalog/CartControls';
+import { CompareToggle, FavoriteToggle, QuickOrderButton } from '../components/ProductActions';
 import { ProductLightbox } from '../components/catalog/ProductLightbox';
 import { ProductSlider } from '../components/catalog/ProductSlider';
 import { ArticleBadge } from '../components/catalog/ProductCard';
@@ -158,6 +159,13 @@ function PurchaseCard({
       </div>
 
       <AddToCartBlock product={product} variant="page" />
+
+      <QuickOrderButton product={product} className="w-full py-3" />
+
+      <div className="flex gap-2">
+        <FavoriteToggle productId={product.id} variant="wide" />
+        <CompareToggle productId={product.id} variant="wide" />
+      </div>
 
       <div className="flex flex-col gap-2 border-t border-line pt-4 text-sm">
         <span className={cn('inline-flex items-center gap-1.5 font-semibold', status.text)}>

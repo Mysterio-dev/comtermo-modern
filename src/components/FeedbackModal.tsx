@@ -10,7 +10,6 @@ import {
   Paperclip,
   Phone,
   RefreshCw,
-  Send,
   ShieldCheck,
   Trash2,
   Upload,
@@ -853,10 +852,7 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                       Отправляем…
                     </>
                   ) : (
-                    <>
-                      <Send className="size-4" aria-hidden="true" />
-                      Отправить
-                    </>
+                    "Отправить"
                   )}
                 </button>
 

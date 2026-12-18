@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import { STATUS_META } from '../../data/products';
 import type { Product, ProductStatus } from '../../data/products';
+import { CompareToggle, FavoriteToggle, QuickOrderButton } from '../ProductActions';
 import { AddToCartBlock } from './CartControls';
 
 /** Варианты отображения списка товаров. */
@@ -47,6 +48,12 @@ function ProductImage({ product, className }: { product: Product; className?: st
           Скидка
         </span>
       ) : null}
+
+      {/* Действия с товаром: избранное и сравнение. */}
+      <div className="absolute right-2 top-2 z-10 flex flex-col gap-1.5">
+        <FavoriteToggle productId={product.id} />
+        <CompareToggle productId={product.id} />
+      </div>
     </div>
   );
 }
@@ -198,8 +205,9 @@ export function ProductCard({ product, view }: { product: Product; view: ViewMod
 
           <div className="mt-auto flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-end sm:justify-between">
             <Price product={product} />
-            <div className="shrink-0 sm:w-64">
+            <div className="flex shrink-0 flex-col gap-2 sm:w-64">
               <AddToCartBlock product={product} />
+              <QuickOrderButton product={product} className="w-full" />
             </div>
           </div>
         </div>
@@ -219,6 +227,7 @@ export function ProductCard({ product, view }: { product: Product; view: ViewMod
 
       <div className="mt-auto pt-4">
         <AddToCartBlock product={product} />
+        <QuickOrderButton product={product} className="mt-2 w-full" />
       </div>
     </article>
   );

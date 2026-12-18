@@ -9,10 +9,15 @@ import { ScrollTopButton } from './components/ScrollTopButton';
 import { catalogCategories } from './data/catalog';
 import { CartPage } from './pages/CartPage';
 import { CatalogPage } from './pages/CatalogPage';
+import { ComparePage } from './pages/ComparePage';
+import { FavoritesPage } from './pages/FavoritesPage';
 import { HomePage } from './pages/HomePage';
 import { ProductPage } from './pages/ProductPage';
 import { SearchPage } from './pages/SearchPage';
 import { CartProvider } from './state/cart';
+import { CompareProvider } from './state/compare';
+import { FavoritesProvider } from './state/favorites';
+import { QuickOrderProvider } from './state/quickOrder';
 
 /** При переходе на другую страницу поднимаемся к её началу. */
 function ScrollToTopOnNavigate() {
@@ -46,6 +51,8 @@ function AppLayout() {
           <Route path="/catalog/:categoryId/:groupId/:productId" element={<ProductPage onOpenFeedback={openFeedback} />} />
           <Route path="/cart" element={<CartPage onOpenFeedback={openFeedback} />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/compare" element={<ComparePage />} />
           {/* Остальные ссылки демо пока ведут на главную. */}
           <Route path="*" element={<HomePage onOpenFeedback={openFeedback} />} />
         </Routes>
@@ -67,9 +74,15 @@ export default function App() {
 
   return (
     <BrowserRouter basename={basename}>
-      <CartProvider>
-        <AppLayout />
-      </CartProvider>
+      <FavoritesProvider>
+        <CompareProvider>
+          <CartProvider>
+            <QuickOrderProvider>
+              <AppLayout />
+            </QuickOrderProvider>
+          </CartProvider>
+        </CompareProvider>
+      </FavoritesProvider>
     </BrowserRouter>
   );
 }
