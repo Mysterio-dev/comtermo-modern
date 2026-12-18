@@ -1,10 +1,10 @@
-import { ChevronRight, Scale, Trash2, X } from 'lucide-react';
+import { Check, ChevronRight, Scale, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { AddToCartBlock } from '../components/catalog/CartControls';
 import { cn } from '../lib/cn';
 import { STATUS_META, findProductById } from '../data/products';
 import type { Product } from '../data/products';
+import { useCart, useCartQuantity } from '../state/cart';
 import { useCompare } from '../state/compare';
 
 /** Заглушка для товаров без фото — как в карточке каталога. */
@@ -27,9 +27,42 @@ const COMPARE_ROWS: CompareRow[] = [
   { label: 'Страна производства', value: (product) => product.attributes.country ?? '—' },
 ];
 
+/** Ссылка на страницу товара. */
+const productHref = (product: Product) =>
+  `/catalog/${product.categoryId}/${product.groupId}/${product.id}`;
+
+/** Кнопка покупки в таблице сравнения — та же логика, что у «В корзину» в каталоге. */
+function CompareCartButton({ product }: { product: Product }) {
+  const { addItem } = useCart();
+  const inCartQuantity = useCartQuantity(product.id);
+  const isArchived = product.status === 'archive';
+
+  if (inCartQuantity > 0) {
+    return (
+      <Link
+        to="/cart"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-green-600 px-4 text-sm font-semibold text-white transition-colors duration-300 hover:bg-green-700"
+      >
+        <Check className="size-4" aria-hidden="true" />В корзине
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={isArchived}
+      onClick={() => addItem({ id: product.id, name: product.name, price: product.price })}
+      className="inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-xl bg-accent-500 px-4 text-sm font-semibold text-white shadow-lg shadow-accent-500/25 transition-all duration-300 hover:bg-accent-600 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-ink/20 disabled:shadow-none"
+    >
+      В корзину
+    </button>
+  );
+}
+
 /**
  * Страница «Сравнение товаров»: таблица характеристик выбранных позиций
- * (не более {@link MAX_COMPARE}). Отличающиеся характеристики подсвечены.
+ * (не более 4). Отличающиеся характеристики отмечены синей точкой.
  */
 export function ComparePage() {
   const { ids, count, max, remove, clear } = useCompare();
@@ -39,7 +72,7 @@ export function ComparePage() {
     .filter((product): product is Product => Boolean(product));
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 pb-10 pt-6">
+    <div className="mx-auto w-full max-w-[1240px] px-4 pb-12 pt-6">
       <nav
         aria-label="Хлебные крошки"
         className="flex flex-wrap items-center gap-1.5 text-xs text-ink/55"
@@ -80,11 +113,12 @@ export function ComparePage() {
           <div className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-line">
             <table className="w-full min-w-[980px] border-collapse text-left text-sm">
               <caption className="sr-only">Сравнение выбранных товаров</caption>
+
               <thead>
                 <tr>
                   <th
                     scope="col"
-                    className="sticky left-0 z-10 w-48 bg-white p-4 align-top text-xs font-bold uppercase tracking-wide text-ink/45"
+                    className="sticky left-0 z-10 w-52 bg-white px-5 py-5 align-bottom text-xs font-bold uppercase tracking-wide text-ink/45"
                   >
                     Характеристика
                   </th>
@@ -93,22 +127,13 @@ export function ComparePage() {
                     <th
                       key={product.id}
                       scope="col"
-                      className="min-w-[210px] border-l border-line p-4 align-top font-normal"
+                      className="min-w-[220px] border-l border-line px-5 py-5 align-top font-normal"
                     >
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => remove(product.id)}
-                          aria-label={`Убрать «${product.name}» из сравнения`}
-                          title="Убрать из сравнения"
-                          className="absolute -right-1 -top-1 z-10 grid size-7 place-items-center rounded-full text-ink/35 transition-colors duration-200 hover:bg-surface hover:text-red-600"
-                        >
-                          <X className="size-4" aria-hidden="true" />
-                        </button>
-
+                      <div className="relative overflow-hidden rounded-xl bg-paper ring-1 ring-line/70">
                         <Link
-                          to={`/catalog/${product.categoryId}/${product.groupId}/${product.id}`}
-                          className="group block overflow-hidden rounded-xl bg-paper ring-1 ring-line/70"
+                          to={productHref(product)}
+                          aria-label={product.name}
+                          className="group block"
                         >
                           <img
                             src={product.image ?? NO_PHOTO_SRC}
@@ -121,40 +146,57 @@ export function ComparePage() {
                           />
                         </Link>
 
-                        <Link
-                          to={`/catalog/${product.categoryId}/${product.groupId}/${product.id}`}
-                          className="mt-3 block pr-6 text-sm font-semibold leading-snug text-ink transition-colors duration-200 hover:text-brand-700"
-                        >
-                          {product.name}
-                        </Link>
-
-                        <p className="mt-2 flex flex-wrap items-baseline gap-2">
-                          <span className="text-base font-bold text-ink">
-                            {product.price.toLocaleString('ru-RU')} руб.
+                        {product.discount ? (
+                          <span className="absolute left-2 top-2 rounded-lg bg-accent-500 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-lg">
+                            Скидка
                           </span>
-                          {product.oldPrice ? (
-                            <span className="text-xs text-ink/40 line-through">
-                              {product.oldPrice.toLocaleString('ru-RU')} руб.
-                            </span>
-                          ) : null}
-                        </p>
+                        ) : null}
+
+                        {/* Кнопка удаления — такая же круглая, как иконки действий в каталоге. */}
+                        <button
+                          type="button"
+                          onClick={() => remove(product.id)}
+                          aria-label={`Убрать «${product.name}» из сравнения`}
+                          title="Убрать из сравнения"
+                          className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/95 text-ink/55 shadow-md ring-1 ring-line backdrop-blur transition-colors duration-200 hover:bg-red-50 hover:text-red-600 hover:ring-red-200"
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
                       </div>
+
+                      <Link
+                        to={productHref(product)}
+                        className="mt-3 block text-sm font-semibold leading-snug text-ink transition-colors duration-200 hover:text-brand-700"
+                      >
+                        {product.name}
+                      </Link>
+
+                      <p className="mt-2 flex flex-wrap items-baseline gap-2">
+                        <span className="text-lg font-bold tracking-tight text-ink">
+                          {product.price.toLocaleString('ru-RU')} руб.
+                        </span>
+                        {product.oldPrice ? (
+                          <span className="text-xs text-ink/40 line-through">
+                            {product.oldPrice.toLocaleString('ru-RU')} руб.
+                          </span>
+                        ) : null}
+                      </p>
                     </th>
                   ))}
                 </tr>
               </thead>
 
-              <tbody className="border-t border-line">
+              <tbody>
                 {COMPARE_ROWS.map((row) => {
                   const values = products.map(row.value);
                   const differs = new Set(values).size > 1;
 
                   return (
-                    <tr key={row.label} className="border-b border-line">
+                    <tr key={row.label} className="border-t border-line">
                       <th
                         scope="row"
                         className={cn(
-                          'sticky left-0 z-10 bg-white p-4 align-top text-xs font-semibold',
+                          'sticky left-0 z-10 bg-white px-5 py-4 align-top text-xs font-semibold',
                           differs ? 'text-ink' : 'text-ink/45',
                         )}
                       >
@@ -173,7 +215,7 @@ export function ComparePage() {
                         <td
                           key={products[index].id}
                           className={cn(
-                            'border-l border-line p-4 align-top',
+                            'border-l border-line px-5 py-4 align-top',
                             differs ? 'font-medium text-ink' : 'text-ink/70',
                           )}
                         >
@@ -184,17 +226,17 @@ export function ComparePage() {
                   );
                 })}
 
-                <tr>
+                <tr className="border-t border-line">
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 bg-white p-4 align-top text-xs font-semibold text-ink/45"
+                    className="sticky left-0 z-10 bg-white px-5 py-5 align-middle text-xs font-semibold text-ink/45"
                   >
                     Покупка
                   </th>
 
                   {products.map((product) => (
-                    <td key={product.id} className="border-l border-line p-3 align-top">
-                      <AddToCartBlock product={product} variant="compact" />
+                    <td key={product.id} className="border-l border-line px-5 py-5 align-middle">
+                      <CompareCartButton product={product} />
                     </td>
                   ))}
                 </tr>

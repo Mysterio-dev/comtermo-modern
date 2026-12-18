@@ -67,7 +67,15 @@ function SpecRow({ label, value }: { label: string; value: string }) {
  * а как только в данных появится несколько изображений (`product.gallery`),
  * миниатюры начнут переключать кадры. Клик по крупному фото открывает lightbox.
  */
-function ProductGallery({ images, alt }: { images: string[]; alt: string }) {
+function ProductGallery({
+  images,
+  alt,
+  productId,
+}: {
+  images: string[];
+  alt: string;
+  productId: string;
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
@@ -109,6 +117,12 @@ function ProductGallery({ images, alt }: { images: string[]; alt: string }) {
           <ZoomIn className="size-3.5" aria-hidden="true" />
           Увеличить
         </span>
+
+        {/* Действия с товаром поверх фото — такие же иконки, как в карточке каталога. */}
+        <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
+          <FavoriteToggle productId={productId} />
+          <CompareToggle productId={productId} />
+        </div>
       </div>
 
       {isLightboxOpen ? (
@@ -161,11 +175,6 @@ function PurchaseCard({
       <AddToCartBlock product={product} variant="page" />
 
       <QuickOrderButton product={product} className="w-full py-3" />
-
-      <div className="flex gap-2">
-        <FavoriteToggle productId={product.id} variant="wide" />
-        <CompareToggle productId={product.id} variant="wide" />
-      </div>
 
       <div className="flex flex-col gap-2 border-t border-line pt-4 text-sm">
         <span className={cn('inline-flex items-center gap-1.5 font-semibold', status.text)}>
@@ -386,7 +395,7 @@ export function ProductPage({ onOpenFeedback }: { onOpenFeedback: () => void }) 
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid gap-8 md:grid-cols-2">
-          <ProductGallery images={images} alt={product.name} />
+          <ProductGallery images={images} alt={product.name} productId={product.id} />
 
           <div className="min-w-0">
             <ArticleBadge article={product.article} className="text-xs uppercase tracking-wide" />

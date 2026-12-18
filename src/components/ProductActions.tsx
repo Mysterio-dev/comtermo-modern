@@ -6,47 +6,20 @@ import { useCompare } from '../state/compare';
 import { useFavorites } from '../state/favorites';
 import { useQuickOrder } from '../state/quickOrder';
 
-type ToggleVariant = 'icon' | 'wide';
-
 interface ToggleProps {
   productId: string;
-  /** `icon` — круглая кнопка поверх фото товара, `wide` — широкая кнопка на странице товара. */
-  variant?: ToggleVariant;
   className?: string;
 }
 
-/** Общий вид круглых кнопок поверх фото в карточке товара. */
+/** Общий вид маленьких круглых кнопок поверх фото товара. */
 const ICON_BUTTON_CLASS =
   'grid size-8 place-items-center rounded-full shadow-md ring-1 backdrop-blur transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50';
 
-/** Кнопка «В избранное»: сердечко поверх фото или подпись-кнопка на странице товара. */
-export function FavoriteToggle({ productId, variant = 'icon', className }: ToggleProps) {
+/** Иконка «В избранное» поверх фото товара (в карточке каталога и на странице товара). */
+export function FavoriteToggle({ productId, className }: ToggleProps) {
   const { has, toggle } = useFavorites();
   const active = has(productId);
   const label = active ? 'Убрать из избранного' : 'В избранное';
-
-  if (variant === 'wide') {
-    return (
-      <button
-        type="button"
-        onClick={() => toggle(productId)}
-        aria-pressed={active}
-        className={cn(
-          'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors duration-200',
-          active
-            ? 'border-accent-300 bg-accent-50 text-accent-700'
-            : 'border-line bg-white text-ink hover:border-accent-300 hover:bg-accent-50 hover:text-accent-700',
-          className,
-        )}
-      >
-        <Heart
-          className={cn('size-4', active ? 'fill-accent-500 text-accent-500' : 'text-ink/50')}
-          aria-hidden="true"
-        />
-        {active ? 'В избранном' : 'В избранное'}
-      </button>
-    );
-  }
 
   return (
     <button
@@ -68,8 +41,8 @@ export function FavoriteToggle({ productId, variant = 'icon', className }: Toggl
   );
 }
 
-/** Кнопка сравнения: весы поверх фото или подпись-кнопка на странице товара. */
-export function CompareToggle({ productId, variant = 'icon', className }: ToggleProps) {
+/** Иконка сравнения поверх фото товара. */
+export function CompareToggle({ productId, className }: ToggleProps) {
   const { has, toggle, isFull, max } = useCompare();
   const active = has(productId);
   const blocked = !active && isFull;
@@ -78,31 +51,6 @@ export function CompareToggle({ productId, variant = 'icon', className }: Toggle
     : active
       ? 'Убрать из сравнения'
       : 'Добавить к сравнению';
-
-  if (variant === 'wide') {
-    return (
-      <button
-        type="button"
-        onClick={() => toggle(productId)}
-        disabled={blocked}
-        aria-pressed={active}
-        title={blocked ? label : undefined}
-        className={cn(
-          'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50',
-          active
-            ? 'border-brand-300 bg-brand-50 text-brand-700'
-            : 'border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700',
-          className,
-        )}
-      >
-        <Scale
-          className={cn('size-4', active ? 'text-brand-600' : 'text-ink/50')}
-          aria-hidden="true"
-        />
-        {active ? 'В сравнении' : 'Сравнить'}
-      </button>
-    );
-  }
 
   return (
     <button
@@ -125,7 +73,7 @@ export function CompareToggle({ productId, variant = 'icon', className }: Toggle
   );
 }
 
-/** Кнопка «Заказать в 1 клик» — открывает форму быстрого заказа. */
+/** Кнопка «Заказать в 1 клик» — открывает форму быстрого заказа (на странице товара). */
 export function QuickOrderButton({
   product,
   className,
