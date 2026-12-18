@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Headphones,
   LayoutGrid,
   Mail,
   MapPin,
@@ -139,9 +138,8 @@ export function Header({ categories, onOpenFeedback }: HeaderProps) {
                 setIsNavOpen(false);
                 onOpenFeedback();
               }}
-              className="mt-1 inline-flex items-center gap-2 rounded-lg bg-accent-50 px-3 py-2.5 text-sm font-semibold text-accent-700 transition-colors duration-200 hover:bg-accent-100"
+              className="mt-1 inline-flex items-center justify-center rounded-lg bg-accent-500 px-3 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-accent-600"
             >
-              <Headphones className="size-4" />
               Обратная связь
             </button>
           </nav>
@@ -178,9 +176,8 @@ export function Header({ categories, onOpenFeedback }: HeaderProps) {
           <button
             type="button"
             onClick={onOpenFeedback}
-            className="hidden shrink-0 items-center gap-2 rounded-xl border border-line px-4 py-3 text-sm font-semibold text-ink/85 transition-all duration-300 hover:border-accent-300 hover:bg-accent-50 hover:text-accent-700 xl:inline-flex"
+            className="hidden shrink-0 items-center rounded-xl bg-accent-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-500/25 transition-all duration-300 hover:bg-accent-600 hover:shadow-xl xl:inline-flex"
           >
-            <Headphones className="size-4 text-accent-500" />
             <span className="whitespace-nowrap">Обратная связь</span>
           </button>
         </div>

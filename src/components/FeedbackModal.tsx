@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent, FormEvent, ReactNode } from "react";
 import {
-  Building2,
   CircleCheck,
   FileText,
   Hash,
@@ -611,9 +610,6 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                       : "text-ink/55 hover:text-ink/85",
                   )}
                 >
-                  {item.id === "director" ? (
-                    <Building2 className="size-3.5" aria-hidden="true" />
-                  ) : null}
                   {item.label}
                 </button>
               );

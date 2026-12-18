@@ -6,7 +6,6 @@ import {
   CircleCheck,
   CircleX,
   Clock,
-  Headphones,
   ZoomIn,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -181,7 +180,6 @@ function PurchaseCard({
         onClick={onOpenFeedback}
         className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-accent-300 hover:bg-accent-50 hover:text-accent-700"
       >
-        <Headphones className="size-4 text-accent-500" aria-hidden="true" />
         Задать вопрос о товаре
       </button>
     </aside>

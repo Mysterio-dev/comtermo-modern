@@ -54,9 +54,8 @@ function Hero({ onOpenFeedback }: { onOpenFeedback: () => void }) {
           <button
             type="button"
             onClick={onOpenFeedback}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-white/10"
+            className="inline-flex items-center rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-white/10"
           >
-            <Headphones className="size-4" />
             Подобрать оборудование
           </button>
         </div>

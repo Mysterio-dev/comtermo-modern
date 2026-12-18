@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleCheck, ShoppingBag } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import type { CartLine } from '../../state/cart';
@@ -75,9 +75,8 @@ export function OrderConfirmation({ data, items, onContinue }: OrderConfirmation
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/25 transition-colors duration-200 hover:bg-brand-600"
+          className="inline-flex items-center justify-center rounded-xl bg-brand-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/25 transition-colors duration-200 hover:bg-brand-600"
         >
-          <ShoppingBag className="size-4" aria-hidden="true" />
           Продолжить покупки
         </button>
 

@@ -3,6 +3,7 @@ import { ArrowLeft, Check, CircleCheck, CircleX, Clock, ShieldCheck } from 'luci
 import { Link } from 'react-router-dom';
 
 import { cn } from '../../lib/cn';
+import { Checkbox } from '../Checkbox';
 import { findProductById, STATUS_META } from '../../data/products';
 import type { ProductStatus } from '../../data/products';
 import type { CartLine } from '../../state/cart';
@@ -103,7 +104,9 @@ export function OrderReview({ data, items, onBack, onConfirm }: OrderReviewProps
             <h2 className="text-lg font-bold text-ink">Информация о заказе</h2>
 
             <div className="mt-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line sm:p-6">
-              <div className="grid gap-8 sm:grid-cols-2 sm:gap-0">
+              {/* Контактам отдаём основную ширину карточки, способу оплаты — фиксированную:
+                  длинные значения («Доставка в», адрес) не переносятся на вторую строку. */}
+              <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] sm:gap-0">
                 <div className="sm:pr-8">
                   <h3 className="text-xs font-bold uppercase tracking-wide text-ink/70">
                     Контактные данные
@@ -114,17 +117,14 @@ export function OrderReview({ data, items, onBack, onConfirm }: OrderReviewProps
                       <div
                         key={row.label}
                         className={cn(
-                          'flex items-center justify-between gap-4 py-2.5 text-sm',
+                          'flex items-start justify-between gap-4 py-2.5 text-sm',
                           index > 0 && 'border-t border-line',
                         )}
                       >
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">
+                        <dt className="shrink-0 whitespace-nowrap pt-0.5 text-xs font-semibold uppercase tracking-wide text-ink/45">
                           {row.label}
                         </dt>
-                        <dd
-                          className="min-w-0 truncate text-right font-semibold text-ink"
-                          title={row.value}
-                        >
+                        <dd className="min-w-0 flex-1 break-words text-right font-semibold leading-snug text-ink">
                           {row.value || '—'}
                         </dd>
                       </div>
@@ -242,86 +242,87 @@ export function OrderReview({ data, items, onBack, onConfirm }: OrderReviewProps
 
         </div>
 
-        {/* Подтверждение заказа */}
-        <aside className="flex flex-col gap-5 self-start rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line lg:sticky lg:top-40">
-          <div>
-            <h2 className="text-lg font-bold text-ink">Подтверждение заказа</h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink/55">
+        {/* Подтверждение заказа. Заголовок и отступы карточки повторяют левую колонку,
+            поэтому «Информация о заказе» и «Подтверждение заказа» стоят на одном уровне. */}
+        <aside className="self-start lg:sticky lg:top-40">
+          <h2 className="text-lg font-bold text-ink">Подтверждение заказа</h2>
+
+          <div className="mt-3 flex flex-col gap-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
+            <p className="text-xs leading-relaxed text-ink/55">
               Проверьте данные — после подтверждения менеджер свяжется с вами.
             </p>
-          </div>
 
-          <dl className="flex flex-col gap-2 text-sm">
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-ink/60">Товары ({itemsCount} шт.)</dt>
-              <dd className="whitespace-nowrap font-semibold tabular-nums text-ink">
+            <dl className="flex flex-col gap-2 text-sm">
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-ink/60">Товары ({itemsCount} шт.)</dt>
+                <dd className="whitespace-nowrap font-semibold tabular-nums text-ink">
+                  {total.toLocaleString('ru-RU')}&nbsp;руб.
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-ink/60">Доставка</dt>
+                <dd className="whitespace-nowrap font-semibold text-ink">рассчитает менеджер</dd>
+              </div>
+            </dl>
+
+            <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
+              <span className="text-base font-bold text-ink">Итоговая сумма</span>
+              <span className="whitespace-nowrap text-2xl font-bold tracking-tight tabular-nums text-ink">
                 {total.toLocaleString('ru-RU')}&nbsp;руб.
-              </dd>
+              </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-ink/60">Доставка</dt>
-              <dd className="whitespace-nowrap font-semibold text-ink">рассчитает менеджер</dd>
-            </div>
-          </dl>
+            {/* Согласие с офертой. Клик по ссылкам внутри подписи не переключает чекбокс. */}
+            <label className="flex cursor-pointer items-start gap-2.5">
+              <Checkbox
+                checked={agreed}
+                onChange={(event) => setAgreed(event.target.checked)}
+                className="mt-0.5"
+              />
 
-          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
-            <span className="text-base font-bold text-ink">Итоговая сумма</span>
-            <span className="whitespace-nowrap text-2xl font-bold tracking-tight tabular-nums text-ink">
-              {total.toLocaleString('ru-RU')}&nbsp;руб.
-            </span>
+              <span className="text-xs leading-relaxed text-ink/60">
+                <span className="text-red-500">*</span> Я принимаю условия{' '}
+                <Link
+                  to="/offer"
+                  className="font-semibold text-brand-600 underline decoration-brand-300 underline-offset-2 transition-colors duration-200 hover:text-brand-800"
+                >
+                  договора-оферты
+                </Link>{' '}
+                и даю согласие на обработку своих персональных данных.{' '}
+                <Link
+                  to="/privacy"
+                  className="font-semibold text-brand-600 underline decoration-brand-300 underline-offset-2 transition-colors duration-200 hover:text-brand-800"
+                >
+                  Политика конфиденциальности
+                </Link>
+              </span>
+            </label>
+
+            <button
+              type="button"
+              disabled={!agreed}
+              onClick={onConfirm}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-500 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-accent-500/25 transition-all duration-300 hover:bg-accent-600 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-ink/20 disabled:shadow-none"
+            >
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              Подтвердить
+            </button>
+
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line px-6 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-paper"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Назад
+            </button>
+
+            <p className="text-xs leading-relaxed text-ink/45">
+              После подтверждения заказ получит статус «В обработке», а менеджер перезвонит для
+              уточнения деталей.
+            </p>
           </div>
-
-          {/* Согласие с офертой. Клик по ссылкам внутри подписи не переключает чекбокс. */}
-          <label className="flex cursor-pointer items-start gap-2.5">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(event) => setAgreed(event.target.checked)}
-              className="mt-0.5 size-4 shrink-0 cursor-pointer accent-brand-500"
-            />
-
-            <span className="text-xs leading-relaxed text-ink/60">
-              <span className="text-red-500">*</span> Я принимаю условия{' '}
-              <Link
-                to="/offer"
-                className="font-semibold text-brand-600 underline decoration-brand-300 underline-offset-2 transition-colors duration-200 hover:text-brand-800"
-              >
-                договора-оферты
-              </Link>{' '}
-              и даю согласие на обработку своих персональных данных.{' '}
-              <Link
-                to="/privacy"
-                className="font-semibold text-brand-600 underline decoration-brand-300 underline-offset-2 transition-colors duration-200 hover:text-brand-800"
-              >
-                Политика конфиденциальности
-              </Link>
-            </span>
-          </label>
-
-          <button
-            type="button"
-            disabled={!agreed}
-            onClick={onConfirm}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-500 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-accent-500/25 transition-all duration-300 hover:bg-accent-600 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-ink/20 disabled:shadow-none"
-          >
-            <ShieldCheck className="size-4" aria-hidden="true" />
-            Подтвердить
-          </button>
-
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line px-6 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-paper"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Назад
-          </button>
-
-          <p className="text-xs leading-relaxed text-ink/45">
-            После подтверждения заказ получит статус «В обработке», а менеджер перезвонит для уточнения
-            деталей.
-          </p>
         </aside>
       </div>
     </div>

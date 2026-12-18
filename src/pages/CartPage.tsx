@@ -6,15 +6,13 @@ import { CheckoutForm } from '../components/checkout/CheckoutForm';
 import type { CheckoutData } from '../components/checkout/CheckoutForm';
 import { OrderConfirmation } from '../components/checkout/OrderConfirmation';
 import { OrderReview } from '../components/checkout/OrderReview';
+import { Checkbox } from '../components/Checkbox';
 import { cn } from '../lib/cn';
 import { findProductById } from '../data/products';
 import { useCart } from '../state/cart';
 
 /** Заглушка для товаров без фото — тот же файл, что в каталоге. */
 const NO_PHOTO_SRC = `${import.meta.env.BASE_URL}no-photo.jpg`;
-
-/** Чекбокс выбора позиции. */
-const CHECKBOX_CLASS = 'size-4 shrink-0 cursor-pointer accent-brand-500';
 
 /** Шаги оформления: корзина → контактные данные → подтверждение → успех. */
 type CartStep = 'cart' | 'checkout' | 'confirm' | 'done';
@@ -175,12 +173,7 @@ export function CartPage({ onOpenFeedback }: { onOpenFeedback: () => void }) {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-line">
         <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
-          <input
-            type="checkbox"
-            checked={allSelected}
-            onChange={toggleAll}
-            className={CHECKBOX_CLASS}
-          />
+          <Checkbox checked={allSelected} onChange={toggleAll} />
           Выбрать все
           <span className="text-ink/45">({lines.length})</span>
         </label>
@@ -217,12 +210,11 @@ export function CartPage({ onOpenFeedback }: { onOpenFeedback: () => void }) {
                 key={line.productId}
                 className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line sm:flex-row sm:items-center"
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={selected}
                   onChange={() => toggleOne(line.productId)}
                   aria-label={`Выбрать «${line.name}»`}
-                  className={CHECKBOX_CLASS}
+                  className="self-start sm:self-center"
                 />
 
                 <img
@@ -340,7 +332,7 @@ export function CartPage({ onOpenFeedback }: { onOpenFeedback: () => void }) {
 
           <Link
             to="/catalog"
-            className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-600 transition-colors duration-200 hover:text-brand-800"
+            className="inline-flex items-center justify-center text-sm font-semibold text-brand-600 transition-colors duration-200 hover:text-brand-800"
           >
             Продолжить покупки
           </Link>
