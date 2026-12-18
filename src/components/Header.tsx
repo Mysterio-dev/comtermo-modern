@@ -6,7 +6,6 @@ import {
   MapPin,
   Menu,
   Phone,
-  Search,
   ShoppingCart,
   X,
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import { Link } from 'react-router-dom';
 
 import { Logo } from './Logo';
 import { MegaMenu } from './MegaMenu';
+import { SearchBox } from './SearchBox';
 import { cn } from '../lib/cn';
 import { useCart } from '../state/cart';
 import type { CatalogCategory } from '../types';
@@ -173,31 +173,7 @@ export function Header({ categories, onOpenFeedback }: HeaderProps) {
             <span className="hidden whitespace-nowrap sm:inline">Каталог товаров</span>
           </button>
 
-          <form
-            role="search"
-            onSubmit={(event) => event.preventDefault()}
-            className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3"
-          >
-            <div className="relative min-w-0 flex-1">
-              <label htmlFor="site-search" className="sr-only">
-                Поиск по сайту
-              </label>
-              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink/40" />
-              <input
-                id="site-search"
-                type="search"
-                placeholder="Поиск по сайту"
-                className="w-full rounded-xl border border-line bg-paper py-3 pl-11 pr-4 text-sm text-ink outline-none transition-all duration-300 placeholder:text-ink/40 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/15"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="hidden rounded-xl bg-brand-500 px-6 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-brand-600 sm:block"
-            >
-              Найти
-            </button>
-          </form>
+          <SearchBox />
 
           <button
             type="button"

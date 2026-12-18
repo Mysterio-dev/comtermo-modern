@@ -51,6 +51,20 @@
       transform: translateY(0);
     }
   }
+
+  /* Мягкое «всплытие» выпадающей панели поиска. */
+  --animate-dropdown-in: dropdown-in 0.18s ease-out;
+
+  @keyframes dropdown-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 }
 
 /* Плавный скролл для якорных ссылок. */

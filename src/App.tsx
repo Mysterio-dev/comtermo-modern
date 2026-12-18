@@ -11,6 +11,7 @@ import { CartPage } from './pages/CartPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { HomePage } from './pages/HomePage';
 import { ProductPage } from './pages/ProductPage';
+import { SearchPage } from './pages/SearchPage';
 import { CartProvider } from './state/cart';
 
 /** При переходе на другую страницу поднимаемся к её началу. */
@@ -44,6 +45,7 @@ function AppLayout() {
           <Route path="/catalog/:categoryId/:groupId" element={<CatalogPage />} />
           <Route path="/catalog/:categoryId/:groupId/:productId" element={<ProductPage onOpenFeedback={openFeedback} />} />
           <Route path="/cart" element={<CartPage onOpenFeedback={openFeedback} />} />
+          <Route path="/search" element={<SearchPage />} />
           {/* Остальные ссылки демо пока ведут на главную. */}
           <Route path="*" element={<HomePage onOpenFeedback={openFeedback} />} />
         </Routes>
