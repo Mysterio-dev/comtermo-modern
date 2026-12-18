@@ -49,12 +49,15 @@ export function ProductSlider({ products }: { products: Product[] }) {
       <div
         ref={trackRef}
         onScroll={updateArrows}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // relative обязателен: sr-only-элементы карточек (position: absolute) должны
+        // позиционироваться внутри слайда и обрезаться треком, иначе они растягивают
+        // страницу по горизонтали и появляется лишний боковой скролл.
+        className="relative flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {products.map((product) => (
           <div
             key={product.id}
-            className="w-[80%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] xl:w-[calc(33.333%-0.834rem)]"
+            className="w-[80%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] xl:w-[calc(25%-0.9375rem)]"
           >
             <ProductCard product={product} view="grid" />
           </div>
